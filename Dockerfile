@@ -1,28 +1,30 @@
-# Folosim imagine oficiala PHP cu Apache
+# Folosim imagine oficiala PHP cu Apache 8.2
 FROM php:8.2-apache
 
 # Setam directorul de lucru
 WORKDIR /var/www/html
 
-# Copiem codul in container
+# Instalăm dependințele necesare pentru Laravel + extensii PHP
+RUN apt-get update && apt-get install -y \
+    git unzip libzip-dev libonig-dev libpng-dev libjpeg-dev libfreetype6-dev && \
+    docker-php-ext-configure gd --with-freetype --with-jpeg && \
+    docker-php-ext-install pdo pdo_mysql mbstring zip gd && \
+    a2enmod rewrite
+
+# Copiem codul în container
 COPY . .
 
-# Instalăm extensiile necesare
-RUN apt-get update && apt-get install -y \
-    git unzip libzip-dev libonig-dev && \
-    docker-php-ext-install pdo pdo_mysql mbstring zip
-
-# Instalăm composer
+# Instalăm Composer
 RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" && \
     php composer-setup.php --install-dir=/usr/local/bin --filename=composer
 
 # Rulează composer install
 RUN composer install --no-dev --optimize-autoloader
 
-# Permisiuni pentru storage
+# Permisiuni pentru storage și cache
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
-# Expunem portul
+# Expunem portul aplicației
 EXPOSE 10000
 
 # Comanda de start
