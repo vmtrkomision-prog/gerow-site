@@ -1,5 +1,5 @@
 # Folosim imagine oficiala PHP cu Apache
-FROM php:8.1-apache
+FROM php:8.2-apache
 
 # Setam directorul de lucru
 WORKDIR /var/www/html
